@@ -64,7 +64,7 @@ async def discover_images(product_id: str):
         query = identity
         discovery = await search_product_images(query, limit=24)
         saved = save_candidates(product["id"], product.get("name") or "Unnamed product", discovery["candidates"])
-        return {"product": product, "query": discovery["query"], "search_url": discovery["search_url"], "count": len(saved), "candidates": saved}
+        return {"product": product, "query": discovery["query"], "search_url": discovery["search_url"], "provider": discovery.get("provider"), "search_errors": discovery.get("search_errors", []), "count": len(saved), "candidates": saved}
     except ImageSearchError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except CatalogueError as exc:
