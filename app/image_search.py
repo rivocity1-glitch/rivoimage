@@ -146,8 +146,24 @@ async def _search_bing(client: httpx.AsyncClient, query: str, limit: int):
     return parser.results[:limit], search_url
 
 
+def _relevant_results(results: list[dict], query: str) -> list[dict]:
+    """Remove obvious visual-search collisions, such as a digit used as clipart."""
+    ignored = {"product", "packaging", "front", "view", "packshot", "isolated", "white", "background", "ml", "gm", "one"}
+    terms = {t.lower() for t in re.findall(r"[A-Za-z]{3,}", query) if t.lower() not in ignored}
+    bad = {"clipart", "illustration", "font", "typeface", "logo", "wallpaper", "number", "numeral", "golden", "metallic", "numero"}
+    kept = []
+    for item in results:
+        title_terms = set(re.findall(r"[a-z]{3,}", (item.get("title") or "").lower()))
+        if title_terms & bad:
+            continue
+        overlap = terms & title_terms
+        if ("emami" in terms and "emami" in title_terms) or len(overlap) >= 2:
+            kept.append(item)
+    return kept
+
+
 async def search_product_images(query: str, limit: int = 24):
-    image_query = f"{query} front view product packshot isolated white background"
+    image_query = f'"{query}" front view product packshot isolated white background'
     headers = {"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"}
     timeout = httpx.Timeout(25.0, connect=10.0)
     errors = []
@@ -170,8 +186,9 @@ async def search_product_images(query: str, limit: int = 24):
             except (httpx.HTTPError, ValueError) as exc:
                 errors.append("Bing: " + str(exc))
 
+    results = _relevant_results(results, query)
     results.sort(key=_rank, reverse=True)
-    provider = results[0].get("provider") if results else "No image candidates extracted"
+    provider = results[0].get("provider") if results else "No relevant product images found"
     return {
         "query": image_query,
         "search_url": search_url,
