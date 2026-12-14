@@ -5,7 +5,8 @@ No API keys or paid search providers. Results are unverified candidates; admin r
 import json
 import re
 from html.parser import HTMLParser
-from urllib.parse import quote_plus, urlparse, parse_qs\nimport html
+from urllib.parse import quote_plus, urlparse, parse_qs
+import html
 import httpx
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
