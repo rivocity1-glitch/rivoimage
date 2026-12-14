@@ -146,5 +146,6 @@ async def search_product_images(query: str, limit: int = 24):
         "query": image_query,
         "search_url": landing_url,
         "count": len(results[:limit]),
-        "candidates": results[:limit],\n        "provider": results[0].get("provider") if results else "No image results returned",
+        "candidates": results[:limit],
+        "provider": results[0].get("provider") if results else "No image results returned",
     }
