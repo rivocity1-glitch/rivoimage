@@ -41,6 +41,10 @@ class CatalogueClient:
         except (httpx.HTTPError, ValueError) as exc:
             raise CatalogueError("Supabase catalogue read failed: " + str(exc)) from exc
 
+    async def product_by_id(self, product_id):
+        rows, _ = await self._get(self.settings.catalogue_table, {"select": PRODUCT_COLUMNS, "id": "eq." + product_id, "limit": "1"})
+        return rows[0] if rows else None
+
     async def missing_image_products(self, offset=0, limit=40, search=None):
         params = {
             "select": PRODUCT_COLUMNS,
