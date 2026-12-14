@@ -1,51 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RivoImage · Catalogue Explorer</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RivoImage</title>
 <style>
-:root{font-family:Inter,system-ui,sans-serif;color:#17211b;background:#f4f7f4}*{box-sizing:border-box}body{margin:0}
-header{background:#10251b;color:white;padding:22px 5vw}header strong{font-size:22px}header span{color:#a8e63a;margin-left:12px;font-size:12px}
-main{max-width:1440px;margin:28px auto;padding:0 24px}.sub{color:#64736a;margin:6px 0 24px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.card,.panel{background:white;border:1px solid #e2e9e3;border-radius:12px;padding:18px}.card small{color:#718077}.number{font-size:27px;font-weight:700;margin-top:8px}
-.toolbar{display:flex;gap:10px;margin-bottom:14px}.toolbar input{flex:1;min-width:0;padding:12px;border:1px solid #ccd8ce;border-radius:8px}
-button{border:0;border-radius:8px;background:#1b7547;color:white;padding:11px 16px;cursor:pointer}button.secondary{background:#e9f1eb;color:#214c33}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf1ed;vertical-align:top}
-th{color:#617067;background:#fbfcfb}.muted{color:#718077}.pill{background:#eef6e9;color:#3d6c26;border-radius:20px;padding:4px 8px;font-size:11px}
-.pagination{display:flex;justify-content:space-between;align-items:center;padding-top:14px}.error{color:#a52b2b}.empty{padding:30px;text-align:center;color:#718077}
-@media(max-width:760px){.cards{grid-template-columns:1fr}main{padding:0 12px}}
+:root{font-family:Inter,system-ui,sans-serif;color:#17211b;background:#f4f7f4}*{box-sizing:border-box}body{margin:0}header{background:#10251b;color:white;padding:18px 5vw}header strong{font-size:22px}header span{color:#a8e63a;margin-left:12px;font-size:12px}main{max-width:1440px;margin:28px auto;padding:0 24px}.sub,.muted{color:#718077}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}.card,.panel{background:white;border:1px solid #e2e9e3;border-radius:12px;padding:18px}.card small{color:#718077}.number{font-size:27px;font-weight:700;margin-top:8px}.toolbar{display:flex;gap:10px;margin-bottom:14px}.toolbar input{flex:1;padding:12px;border:1px solid #ccd8ce;border-radius:8px}button{border:0;border-radius:8px;background:#1b7547;color:white;padding:10px 14px;cursor:pointer}button.secondary{background:#e9f1eb;color:#214c33}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf1ed;vertical-align:top}th{color:#617067;background:#fbfcfb}.tablewrap{overflow:auto}.pill{background:#eef6e9;color:#3d6c26;border-radius:20px;padding:4px 8px;font-size:11px}.pagination{display:flex;justify-content:space-between;padding-top:14px}.candidate{background:white;border:1px solid #e2e9e3;border-radius:10px;padding:10px;min-width:220px}.candidate img{width:100%;height:170px;object-fit:contain;background:#f7f9f7}.candidate p{overflow-wrap:anywhere}.candidate a{font-size:12px}.error{color:#a52b2b}@media(max-width:760px){.cards{grid-template-columns:1fr}main{padding:0 12px}}
 </style></head><body>
-<header><strong>RivoImage</strong><span>CATALOGUE EXPLORER · READ ONLY</span></header>
-<main><h1>Product image coverage</h1><p class="sub">Inspect master catalogue products that still need a verified product image. No production data is modified.</p>
+<header><strong>RivoImage</strong><span>PRODUCT IMAGE DISCOVERY · ADMIN REVIEW</span></header>
+<main><h1>Product image coverage</h1><p class="sub">Search images for master catalogue products. Search results are stored in a local review queue; no production image is changed.</p>
 <section id="coverage" class="cards"><div class="card">Loading coverage…</div></section>
-<section class="panel"><h2>Products missing a primary image</h2>
-<div class="toolbar"><input id="search" placeholder="Search product, brand or barcode…"><button id="searchBtn">Search</button><button class="secondary" id="clearBtn">Clear</button></div>
-<div id="status" class="muted">Loading products…</div>
-<div class="tablewrap"><table><thead><tr><th>Product</th><th>Brand / Manufacturer</th><th>Pack identity</th><th>Barcode</th><th>Candidate source</th><th>Review state</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="pagination"><button class="secondary" id="prev">Previous</button><span id="page"></span><button class="secondary" id="next">Next</button></div>
-</section></main>
+<section class="panel"><h2>Products missing a primary image</h2><div class="toolbar"><input id="search" placeholder="Search product, brand or barcode…"><button id="searchBtn">Search</button><button class="secondary" id="clearBtn">Clear</button></div><div id="status" class="muted">Loading products…</div>
+<div class="tablewrap"><table><thead><tr><th>Product</th><th>Brand / Manufacturer</th><th>Pack identity</th><th>Barcode</th><th>Candidate source</th><th>Review state</th><th>Image search</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pagination"><button class="secondary" id="prev">Previous</button><span id="page"></span><button class="secondary" id="next">Next</button></div></section>
+<section class="panel" style="margin-top:20px"><h2>Image candidate review</h2><p class="muted">Approve or reject candidates. Approval is recorded locally only; it does not upload or publish to Supabase.</p><div id="gallery" class="cards">Choose Search images on a product.</div></section></main>
 <script>
 const pageSize=40;let offset=0;let total=null;let currentSearch="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function loadCoverage(){
- const el=document.getElementById("coverage");
- try{const data=await fetch("/api/catalogue/coverage").then(r=>{if(!r.ok)throw Error("Coverage request failed");return r.json()});
- el.innerHTML=Object.entries(data).map(([name,v])=>'<div class="card"><small>'+esc(name)+'</small><div class="number">'+(v.without_image??"—")+'</div><small>without image · '+(v.total??"—")+' total</small></div>').join("");
- }catch(e){el.innerHTML='<div class="card error">'+esc(e.message)+'</div>'}
-}
-async function loadProducts(){
- const status=document.getElementById("status"),body=document.getElementById("rows");status.textContent="Loading…";body.innerHTML="";
- const p=new URLSearchParams({offset:String(offset),limit:String(pageSize)});if(currentSearch)p.set("search",currentSearch);
- try{const response=await fetch("/api/catalogue/missing-images?"+p);const data=await response.json();if(!response.ok)throw Error(data.detail||"Catalogue request failed");
- total=data.total;status.textContent=data.items.length+" products loaded"+(total===null?"":" · "+total.toLocaleString()+" matching records");
- body.innerHTML=data.items.map(x=>'<tr><td><strong>'+esc(x.name)+'</strong><br><span class="muted">'+esc(x.id)+'</span></td><td>'+esc(x.brand)+'<br><span class="muted">'+esc(x.manufacturer)+'</span></td><td>'+esc(x.pack_size||x.weight||"—")+'<br><span class="muted">'+esc(x.product_variant)+' · '+esc(x.packaging_type)+'</span></td><td>'+esc(x.barcode||"—")+'</td><td>'+(x.candidate_image_url?'<span class="pill">Candidate URL exists</span>':"—")+'<br><span class="muted">'+esc(x.image_source||"")+'</span></td><td>'+esc(x.verification_status||x.data_review_status||"Not reviewed")+'</td></tr>').join("")||'<tr><td colspan="6" class="empty">No matching products found.</td></tr>';
- document.getElementById("page").textContent="Showing "+(offset+1)+"–"+(offset+data.items.length)+(total===null?"":" of "+total.toLocaleString());
- document.getElementById("prev").disabled=offset===0;document.getElementById("next").disabled=data.items.length<pageSize||(total!==null&&offset+pageSize>=total);
- }catch(e){status.innerHTML='<span class="error">'+esc(e.message)+'</span>'}
-}
-document.getElementById("searchBtn").onclick=()=>{offset=0;currentSearch=document.getElementById("search").value.trim();loadProducts()};
-document.getElementById("clearBtn").onclick=()=>{document.getElementById("search").value="";offset=0;currentSearch="";loadProducts()};
-document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("searchBtn").click()});
-document.getElementById("prev").onclick=()=>{offset=Math.max(0,offset-pageSize);loadProducts()};
-document.getElementById("next").onclick=()=>{offset+=pageSize;loadProducts()};
-loadCoverage();loadProducts();
+async function loadCoverage(){const el=document.getElementById("coverage");try{const d=await fetch("/api/catalogue/coverage").then(r=>r.json());el.innerHTML=Object.entries(d).map(([n,v])=>'<div class="card"><small>'+esc(n)+'</small><div class="number">'+(v.without_image??"—")+'</div><small>without image · '+(v.total??"—")+' total</small></div>').join("");}catch(e){el.textContent=e.message;}}
+async function loadProducts(){const status=document.getElementById("status"),body=document.getElementById("rows");status.textContent="Loading…";body.innerHTML="";const p=new URLSearchParams({offset:String(offset),limit:String(pageSize)});if(currentSearch)p.set("search",currentSearch);try{const r=await fetch("/api/catalogue/missing-images?"+p),d=await r.json();if(!r.ok)throw Error(d.detail||"Catalogue request failed");total=d.total;status.textContent=d.items.length+" products loaded · "+(total??"unknown")+" matching records";body.innerHTML=d.items.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br><small>'+esc(x.id)+'</small></td><td>'+esc(x.brand)+'<br>'+esc(x.manufacturer)+'</td><td>'+esc(x.pack_size||x.weight||"—")+'<br>'+esc(x.product_variant)+' · '+esc(x.packaging_type)+'</td><td>'+esc(x.barcode||"—")+'</td><td>'+(x.candidate_image_url?'<span class="pill">Candidate URL exists</span>':"—")+'</td><td>'+esc(x.verification_status||x.data_review_status||"Not reviewed")+'</td><td><button onclick="searchImages(\''+esc(x.id)+'\')">Search images</button></td></tr>').join("")||'<tr><td colspan="7">No products found.</td></tr>';document.getElementById("page").textContent="Offset "+offset+" · "+d.items.length+" shown";document.getElementById("prev").disabled=offset===0;document.getElementById("next").disabled=d.items.length<pageSize;}catch(e){status.innerHTML='<span class="error">'+esc(e.message)+'</span>';}}
+async function searchImages(id){const g=document.getElementById("gallery");g.textContent="Searching image sources…";try{const r=await fetch("/api/images/search/"+encodeURIComponent(id),{method:"POST"}),d=await r.json();if(!r.ok)throw Error(d.detail||"Image search failed");renderCandidates(d.candidates);g.scrollIntoView({behavior:"smooth"});}catch(e){g.textContent=e.message;}}
+function renderCandidates(items){const g=document.getElementById("gallery");if(!items.length){g.textContent="No candidates returned.";return;}g.innerHTML=items.map(c=>'<article class="candidate"><img loading="lazy" src="'+esc(c.thumbnail_url)+'"><b>'+esc(c.title)+'</b><p class="muted">'+esc(c.source_domain)+'</p><a target="_blank" rel="noopener noreferrer" href="'+esc(c.source_url)+'">Open source page</a><p><button onclick="decideCandidate(\''+c.id+'\',\'approved\')">Approve</button> <button class="secondary" onclick="decideCandidate(\''+c.id+'\',\'rejected\')">Reject</button></p><small>Status: '+esc(c.status)+'</small></article>').join("");}
+async function decideCandidate(id,decision){const r=await fetch("/api/images/candidates/"+id+"/decision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision})}),d=await r.json();if(!r.ok){alert(d.detail||"Review failed");return;}const all=await fetch("/api/images/candidates?product_id="+encodeURIComponent(d.product_id)).then(x=>x.json());renderCandidates(all.items);}
+document.getElementById("searchBtn").onclick=()=>{offset=0;currentSearch=document.getElementById("search").value.trim();loadProducts();};document.getElementById("clearBtn").onclick=()=>{document.getElementById("search").value="";offset=0;currentSearch="";loadProducts();};document.getElementById("search").onkeydown=e=>{if(e.key==="Enter")document.getElementById("searchBtn").click();};document.getElementById("prev").onclick=()=>{offset=Math.max(0,offset-pageSize);loadProducts();};document.getElementById("next").onclick=()=>{offset+=pageSize;loadProducts();};loadCoverage();loadProducts();
 </script></body></html>
