@@ -8,3 +8,6 @@ __pycache__/
 .ruff_cache/
 *.py[cod]
 .DS_Store
+
+# Local image candidate review database
+data/*.sqlite3
