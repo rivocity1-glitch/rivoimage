@@ -53,9 +53,9 @@ async def discover_images(product_id: str):
         identity = " ".join(str(product.get(k) or "").strip() for k in
                             ("brand", "manufacturer", "name", "pack_size", "weight", "unit", "product_variant", "packaging_type", "barcode"))
         query = " ".join(identity.split()) + " product packaging"
-        candidates = await search_product_images(query, limit=12)
-        saved = save_candidates(product["id"], product.get("name") or "Unnamed product", candidates)
-        return {"product": product, "query": query, "count": len(saved), "candidates": saved}
+        discovery = await search_product_images(query, limit=24)
+        saved = save_candidates(product["id"], product.get("name") or "Unnamed product", discovery["candidates"])
+        return {"product": product, "query": discovery["query"], "search_url": discovery["search_url"], "count": len(saved), "candidates": saved}
     except ImageSearchError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except CatalogueError as exc:
