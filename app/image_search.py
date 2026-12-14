@@ -76,7 +76,7 @@ async def search_product_images(query: str, limit: int = 24):
                 match = re.search(r"vqd=['\"]([^'\"]+)['\"]", landing.text)
                 vqd = match.group(1) if match else None
             if not vqd:
-                raise ImageSearchError("DuckDuckGo did not return an image-search token. Try again later; no fallback provider is configured.")
+                return {"query": image_query, "search_url": landing_url, "count": 0, "candidates": []}
             params = {"l": "us-en", "o": "json", "q": image_query, "vqd": vqd,
                       "f": ",,,,,", "p": "1"}
             response = await client.get("https://duckduckgo.com/i.js", params=params,
