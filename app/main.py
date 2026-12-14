@@ -50,9 +50,19 @@ async def discover_images(product_id: str):
         product = await app.state.catalogue.product_by_id(product_id)
         if not product:
             raise HTTPException(status_code=404, detail="Product not found in master catalogue.")
-        identity = " ".join(str(product.get(k) or "").strip() for k in
-                            ("brand", "manufacturer", "name", "pack_size", "weight", "unit", "product_variant", "packaging_type", "barcode"))
-        query = " ".join(identity.split()) + " product packaging"
+        # Build a concise search phrase. Manufacturer/brand and product name can
+        # contain the same text; avoid duplicated fields and barcode noise.
+        brand = str(product.get("brand") or product.get("manufacturer") or "").strip()
+        name = str(product.get("name") or "").strip()
+        pack = str(product.get("pack_size") or product.get("weight") or "").strip()
+        unit = str(product.get("unit") or "").strip()
+        variant = str(product.get("product_variant") or "").strip()
+        parts = []
+        for value in (brand, name, variant, " ".join(x for x in (pack, unit) if x)):
+            value = " ".join(value.split())
+            if value and value.lower() not in [p.lower() for p in parts]:
+                parts.append(value)
+        query = " ".join(parts)
         discovery = await search_product_images(query, limit=24)
         saved = save_candidates(product["id"], product.get("name") or "Unnamed product", discovery["candidates"])
         return {"product": product, "query": discovery["query"], "search_url": discovery["search_url"], "count": len(saved), "candidates": saved}
