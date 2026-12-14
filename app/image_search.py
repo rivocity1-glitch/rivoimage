@@ -5,7 +5,7 @@ No paid search API, API key, account, or browser automation is required.
 Search results are unverified leads; the admin must inspect product identity and rights.
 """
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse, quote_plus
+from urllib.parse import urljoin, urlparse, quote_plus, parse_qs
 import re
 import httpx
 
@@ -36,7 +36,12 @@ class SearchResultParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "a" and "result__a" in attrs.get("class", ""):
-            self._anchor = {"url": attrs.get("href", ""), "title": ""}
+            href = attrs.get("href", "")
+            if "uddg=" in href:
+                href = parse_qs(urlparse(href).query).get("uddg", [href])[0]
+            elif href.startswith("//"):
+                href = "https:" + href
+            self._anchor = {"url": href, "title": ""}
             self._capture = True
     def handle_data(self, data):
         if self._capture and self._anchor is not None:
@@ -157,8 +162,10 @@ async def search_product_images(query: str, limit: int = 12):
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers=headers) as client:
             # Search known official brand domains first; then broader public web results.
             queries = []
-            for domain in OFFICIAL_DOMAINS:
-                if domain.split(".")[0] in query.lower().replace(" ", ""):
+            qlower = query.lower()
+            brand_domains = [("amul", "amul.com"), ("britannia", "britannia.co.in"), ("hindustan unilever", "hul.co.in"), ("hul", "hul.co.in"), ("itc", "itcportal.com"), ("nestle", "nestle.in"), ("parle", "parleproducts.com"), ("everest", "everestspices.com"), ("tata", "tataconsumer.com"), ("dabur", "dabur.com"), ("marico", "marico.com"), ("godrej", "godrej.com")]
+            for brand, domain in brand_domains:
+                if brand in qlower:
                     queries.append(f"site:{domain} {query} product")
                     break
             queries.append(query + " product packaging")
